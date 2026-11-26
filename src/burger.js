@@ -1,3 +1,4 @@
+import { chapterPhase, focusAt } from './ingredientFocus.js';
 import * as T from 'three';
 
 const clamp = T.MathUtils.clamp;
@@ -117,24 +118,30 @@ export function mountBurger(canvas,stage,chapters) {
   let frame=0,lean=0,target=0,width=1,height=1;
   function draw(){
     frame=0;
-    const focus=innerHeight*(innerWidth<=760?.65:.5);
-    const centers=chapters.map(el=>{const r=el.getBoundingClientRect();return r.top+r.height/2;});
-    let phase=0;
-    for(let i=1;i<centers.length;i++) phase+=clamp((focus-centers[i-1])/(centers[i]-centers[i-1]),0,1);
+    const phase = chapterPhase(chapters);
+    const { from, to, mix } = focusAt(reduced.matches ? 0 : phase);
     const closing=1-smooth(phase-4);
     const gaps=[0,0,0,0,0];
     for(let i=0;i<5;i++) gaps[i]=smooth(phase-(4-i)*.76)*closing;
     const total=gaps.reduce((a,b)=>a+b,0)*.5;
     let lift=-total/2;
+    const emphasis = (from.layer !== undefined ? 1-mix : 0) + (to.layer !== undefined ? mix : 0);
+    let aimY = .03 * (1-emphasis);
     layers.forEach((layer,i)=>{
       if(i) lift+=gaps[i-1]*.5;
       layer.position.y=reduced.matches?0:lift;
+      const weight = (from.layer === i ? 1-mix : 0) + (to.layer === i ? mix : 0);
+      const away = (Math.sign(i - (from.layer ?? i)) * (1-mix) + Math.sign(i - (to.layer ?? i)) * mix);
+      layer.position.y += away * 1.6;
+      layer.scale.setScalar(1 - .22 * (emphasis-weight));
+      if (from.layer === i) aimY += (1-mix) * (layer.position.y + from.y * layer.scale.y);
+      if (to.layer === i) aimY += mix * (layer.position.y + to.y * layer.scale.y);
       layer.rotation.z=reduced.matches?0:lift*.08;
     });
     lean+=(target-lean)*.16;
     stack.rotation.set(.025,reduced.matches?.36:.36+lean*.43+total*.22,-.07);
-    const dist=Math.max(5.95,5.8/(width/height))+(reduced.matches?0:total*.8);
-    camera.position.set(0,dist*.31,dist);camera.lookAt(0,.03,0);
+    const dist=Math.max(5.95,5.8/(width/height)) * (1 - .18 * emphasis);
+    camera.position.set(0,aimY + dist*(.31+.16*emphasis),dist);camera.lookAt(0,aimY,0);
     renderer.render(scene,camera);
     if(Math.abs(target-lean)>.001) schedule();
   }
@@ -147,4 +154,5 @@ export function mountBurger(canvas,stage,chapters) {
   resize();canvas.dataset.ready='true';
   return ()=>{observer.disconnect();cancelAnimationFrame(frame);window.removeEventListener('scroll',schedule);stage.removeEventListener('pointermove',move);stage.removeEventListener('pointerleave',leave);reduced.removeEventListener('change',schedule);scene.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose();});renderer.dispose();};
 }
+
 

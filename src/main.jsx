@@ -1,3 +1,4 @@
+import { chapterPhase, focusAt } from './ingredientFocus.js';
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ArrowDown, ArrowRight, ArrowUpRight, Camera, MapPin, Menu,  X } from 'lucide-react';
@@ -7,7 +8,7 @@ import './styles.css';
 
 import logo from './brand.png';
 import hero from '../images/products/IMDownloader_bangokings_post_DJuTWHlvbrG.webp';
-import burgers from '../images/products/IMDownloader_bangokings_post_Dfm6lbQRxDP.webp';
+import burgers from '../images/products/IMDownloader_bangokings_post_Cnko1PKPhbU.webp';
 import fries from '../images/products/IMDownloader_bangokings_post_DKkOoUYR6P_.webp';
 import shakes from '../images/products/IMDownloader_bangokings_post_C-sjRPTpl3d.webp';
 import owners from '../images/people/IMDownloader_bangokings_post_DbYXEv9iDDX_0.jpg';
@@ -24,7 +25,7 @@ const navLinks = [
 ];
 
 const specialties = [
-  { name: 'Burgers', photo: burgers, alt: 'Dois burgers empilhados com queijo, salada e bacon', description: 'Do clássico ao caprichado, escolha o seu.' },
+  { name: 'Burgers', photo: burgers, alt: 'Burger com queijo derretido, bacon e alface', description: 'Do clássico ao caprichado, escolha o seu.' },
   { name: 'Fritas', photo: fries, alt: 'Batatas fritas em embalagens do Bangô King’s', description: 'Crocantes e prontas pra dividir.' },
   { name: 'Milk-shakes', photo: shakes, alt: 'Milk-shakes com cobertura de chocolate', description: 'Uma pausa doce entre as mordidas.' },
 ];
@@ -70,7 +71,7 @@ function Header() {
 function BurgerStage({ journey }) {
   const canvas=useRef(null),stage=useRef(null);
   const [active,setActive]=useState(0);
-  const labels=['Burger inteiro','Pão e folhas','Tomate e queijo','Carne','Pão da base','Burger montado'];
+  const [label,setLabel]=useState('Burger inteiro');
   useEffect(()=>{
     const chapters=[...journey.current.querySelectorAll('[data-chapter]')];
     let dispose,closed=false;
@@ -78,12 +79,9 @@ function BurgerStage({ journey }) {
       if(!closed) dispose=mountBurger(canvas.current,stage.current,chapters);
     }).catch(()=>{ /* The supplied burger photograph remains visible. */ });
     function update(){
-      const focus=innerHeight*(innerWidth<=760?.65:.5);
-      const closest=chapters.reduce((best,el,i)=>{
-        const r=el.getBoundingClientRect(),distance=Math.abs(r.top+r.height/2-focus);
-        return distance<best.distance?{i,distance}:best;
-      },{i:0,distance:Infinity});
-      setActive(closest.i);
+      const phase = chapterPhase(chapters);
+      setLabel(focusAt(phase).label);
+      setActive(Math.round(phase));
     }
     update();window.addEventListener('scroll',update,{passive:true});window.addEventListener('resize',update);
     return ()=>{closed=true;dispose?.();window.removeEventListener('scroll',update);window.removeEventListener('resize',update);};
@@ -91,7 +89,7 @@ function BurgerStage({ journey }) {
   return <aside className="stage" ref={stage} aria-label="Montagem do burger em 3D">
     <div className="orbit" aria-hidden="true" /><div className="ground" aria-hidden="true" />
     <img className="poster" src={hero} alt="" /><canvas ref={canvas} aria-hidden="true"/>
-    <div className="stage-caption"><span>{labels[active]}</span><span>{String(active+1).padStart(2,'0')} / 06</span></div>
+    <div className="stage-caption"><span>{label}</span><span>{String(active+1).padStart(2,'0')} / 06</span></div>
   </aside>;
 }
 
@@ -99,7 +97,7 @@ function MenuGallery() {
   const [index,setIndex]=useState(0);
   const item=specialties[index];
   return <><div className="choices" aria-label="Categorias do cardápio">{specialties.map((s,i)=><button type="button" key={s.name} aria-pressed={i===index} onClick={()=>setIndex(i)}>{s.name}</button>)}</div>
-    <figure className="menu-photo"><img key={item.name} src={item.photo} alt={item.alt} loading="lazy"/><figcaption>{item.description}</figcaption></figure>
+    <figure className="menu-photo"><img className={index === 0 ? "single-burger" : undefined} key={item.name} src={item.photo} alt={item.alt} loading="lazy"/><figcaption>{item.description}</figcaption></figure>
     <OrderLink className="link">Abrir cardápio completo</OrderLink></>;
 }
 
@@ -130,3 +128,4 @@ function App(){
   </div>;
 }
 createRoot(document.getElementById('root')).render(<App/>);
+
