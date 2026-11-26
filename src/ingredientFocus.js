@@ -1,22 +1,29 @@
-const stops = [
-  { phase: 0, label: 'Burger inteiro' },
-  { phase: .82, layer: 5, y: .61, label: 'Pão de cima' },
-  { phase: 1.35, layer: 4, y: .18, label: 'Folhas' },
-  { phase: 1.72, layer: 3, y: -.02, label: 'Tomate' },
-  { phase: 2.15, layer: 2, y: -.17, label: 'Queijo' },
-  { phase: 3, layer: 1, y: -.37, label: 'Carne' },
-  { phase: 4, layer: 0, y: -.68, label: 'Pão da base' },
-  { phase: 5, label: 'Burger montado' },
+// Recipe order is also the reading order of the eight ingredient chapters.
+export const recipe = [
+  { label: 'Pão de Brioche Max', y: .78 },
+  { label: 'BKS Sauce', y: .45 },
+  { label: 'Cebola caramelizada', y: .34 },
+  { label: 'Bacon', y: .20 },
+  { label: 'Bife de 180 g + cheddar', y: -.06 },
+  { label: 'Alface', y: -.36 },
+  { label: 'BKS Sauce', y: -.48 },
+  { label: 'Pão de Brioche Max', y: -.68 },
 ];
-
+const stops = [
+  { phase: 0, label: 'Bangô tradicional' },
+  ...recipe.map((ingredient, index) => ({
+    ...ingredient, phase: index + 1, layer: recipe.length - 1 - index,
+  })),
+  { phase: recipe.length + 1, label: 'Bangô montado' },
+];
 export function chapterPhase(chapters) {
   const focus = innerHeight * (innerWidth <= 760 ? .65 : .5);
-  const centers = chapters.map(el => {
-    const rect = el.getBoundingClientRect();
-    return rect.top + rect.height / 2;
-  });
-  return centers.slice(1).reduce((phase, center, i) =>
-    phase + Math.max(0, Math.min(1, (focus - centers[i]) / (center - centers[i]))), 0);
+  // Long chapters (the founders' story and Reel) hold their ingredient in view.
+  const transition = innerHeight * (innerWidth <= 760 ? .38 : .65);
+  return chapters.slice(1).reduce((phase, chapter) => {
+    const distance = focus - chapter.getBoundingClientRect().top;
+    return phase + Math.max(0, Math.min(1, .5 + distance / transition));
+  }, 0);
 }
 
 export function focusAt(phase) {

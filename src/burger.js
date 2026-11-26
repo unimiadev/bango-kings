@@ -1,3 +1,4 @@
+import { cheddarSlice, caramelizedOnions } from './cookedToppings.js';
 import { chapterPhase, focusAt } from './ingredientFocus.js';
 import * as T from 'three';
 
@@ -48,23 +49,52 @@ function foodTexture(meat) {
   return texture;
 }
 function makeBurger() {
-  const layers=Array.from({length:6},()=>new T.Group());
-  const [base,patty,cheese,tomato,leaf,top]=layers;
+  const layers=Array.from({length:8},()=>new T.Group());
+  const [base,lowerSauce,leaf,patty,bacon,onions,upperSauce,top]=layers;
   base.add(profile([[0,-.86],[1,-.86],[1.24,-.78],[1.29,-.59],[1.24,-.5],[0,-.49]],['#915020','#ac5a23','#e28b3c','#f1b86b','#edc789','#ce913e']));
-  patty.add(profile([[0,-.54],[1.17,-.55],[1.31,-.49],[1.36,-.38],[1.31,-.22],[1.16,-.17],[0,-.17]],['#32170e','#411d0d','#69331a','#4d2514','#834323','#532811','#572913'],.047,9));
-  const sheet=new T.PlaneGeometry(2.17,2.17,36,36);
-  sheet.rotateX(-Math.PI/2);
-  const p=sheet.attributes.position;
-  for(let i=0;i<p.count;i++){
-    const x=p.getX(i),z=p.getZ(i);
-    p.setY(i,-.106-.59*Math.max(0,Math.hypot(x,z)-1.02)+.026*Math.sin(3*x+5*z));
+  patty.add(profile([[0,-.30],[1.12,-.31],[1.26,-.25],[1.30,-.14],[1.27,-.04],[1.19,.035],[1.03,.059],[0,.060]],
+    ['#32170e','#411d0d','#69331a','#4d2514','#70371d','#65301a','#582a16','#572913'], .018, 9));
+  const upperCheddar = cheddarSlice(.71, .125, 0xf4ac37);
+  upperCheddar.scale.set(1.014, 1, 1.014);
+  patty.add(cheddarSlice(.18, .094, 0xde891c), upperCheddar);
+
+  // A flattened spiral keeps the squeeze marks visible when the sauce lifts.
+  function spiralSauce(group, height, rotation) {
+    const points = Array.from({length: 150}, (_, i) => {
+      const t = i / 149, angle = t * Math.PI * 7 + rotation;
+      const radius = .035 + 1.12 * t + .025 * Math.sin(angle * 3);
+      return new T.Vector3(radius * Math.cos(angle), .04 * Math.sin(angle), radius * Math.sin(angle));
+    });
+    const spiral = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(points), 180, .19, 10, false),
+      new T.MeshStandardMaterial({color: 0xe79251, roughness: .32}));
+    spiral.scale.y = .34;
+    spiral.position.y = height;
+    group.add(spiral);
   }
-  sheet.computeVertexNormals();
-  const slice=new T.Mesh(sheet,new T.MeshStandardMaterial({color:0xffb21c,side:T.DoubleSide,roughness:.44}));
-  slice.rotation.y=.24; cheese.add(slice);
-  for(let i=0;i<3;i++){
-    const piece=profile([[0,-.12],[.64,-.12],[.7,-.08],[.69,.025],[.65,.05],[0,.05]],['#a92713','#ad2711','#ca3216','#e5431e','#fa5c31','#de4021']);
-    const a=i*2.094+.3;piece.position.set(.61*Math.cos(a),i*.017,.61*Math.sin(a));tomato.add(piece);
+  spiralSauce(lowerSauce, -.48, .5);
+  spiralSauce(upperSauce, .45, 2.4);
+
+  onions.add(caramelizedOnions());
+
+  for (let i = 0; i < 3; i++) {
+    const strip = new T.PlaneGeometry(2.25 - .08 * i, .54, 48, 12);
+    strip.rotateX(-Math.PI / 2);
+    const vertices = strip.attributes.position, colors = [];
+    for (let j = 0; j < vertices.count; j++) {
+      const x = vertices.getX(j), z = vertices.getZ(j);
+      const ripple = Math.sin(x * 8 + i + 2 * z);
+      vertices.setXYZ(j, x, .047 * ripple + .02 * Math.cos(x * 13 - z), z + .043 * Math.sin(6 * x + i));
+      const band = Math.abs(z + .066 * Math.sin(x * 3 + i));
+      const tone = new T.Color(band < .054 || band > .24 ? 0xefbd88 : 0x983d20);
+      tone.multiplyScalar(.85 + .15 * ripple);
+      colors.push(tone.r, tone.g, tone.b);
+    }
+    strip.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
+    strip.computeVertexNormals();
+    const rasher = new T.Mesh(strip, new T.MeshStandardMaterial({vertexColors: true, side: T.DoubleSide, roughness: .42}));
+    rasher.position.set(0, .20 + .012 * i, (i - 1) * .50);
+    rasher.rotation.y = .12 * (i - 1);
+    bacon.add(rasher);
   }
   for(let i=0;i<8;i++){
     const leafGeo=new T.CircleGeometry(.74,70,0,Math.PI*2);
@@ -77,7 +107,7 @@ function makeBurger() {
     }
     leafGeo.computeVertexNormals();
     const mesh=new T.Mesh(leafGeo,new T.MeshStandardMaterial({color:[0x81a12e,0x669328,0x99af37][i%3],side:T.DoubleSide,roughness:.67}));
-    const a=i*Math.PI/4;mesh.position.set(.62*Math.cos(a),.08+i*.006,.62*Math.sin(a));mesh.rotation.y=a;leaf.add(mesh);
+    const a=i*Math.PI/4;mesh.position.set(.62*Math.cos(a),-.45+i*.006,.62*Math.sin(a));mesh.rotation.y=a;leaf.add(mesh);
   }
   const rings=[[0,.21],[1.19,.21],[1.31,.26]],colors=['#edb573','#f5c88a','#efac5e'];
   for(let i=0;i<=28;i++){
@@ -86,15 +116,8 @@ function makeBurger() {
     colors.push(new T.Color('#e9a051').lerp(new T.Color('#be6123'),Math.sin(t)*.92).getStyle());
   }
   top.add(profile(rings,colors,.005));
-  const seeds=new T.InstancedMesh(new T.SphereGeometry(1,9,6),new T.MeshStandardMaterial({color:0xffdda0}),85);
-  const dummy=new T.Object3D();
-  for(let i=0;i<85;i++){
-    const a=i*2.39996,r=Math.sqrt((i+.55)/85)*.96;
-    dummy.position.set(1.32*r*Math.cos(a),.346+.69*Math.sqrt(1-r*r),1.32*r*Math.sin(a));
-    dummy.rotation.set(-r*.58*Math.sin(a),a+i,r*.58*Math.cos(a));
-    dummy.scale.set(.067,.017,.027);dummy.updateMatrix();seeds.setMatrixAt(i,dummy.matrix);
-  }
-  top.add(seeds);
+  top.children[0].position.y = .28;
+  top.children[0].material.roughness = .43;
   for (const group of [base, patty, top]) {
     const material = group.children[0].material;
     const texture = foodTexture(group === patty);
@@ -119,10 +142,9 @@ export function mountBurger(canvas,stage,chapters) {
   function draw(){
     frame=0;
     const phase = chapterPhase(chapters);
-    const { from, to, mix } = focusAt(reduced.matches ? 0 : phase);
-    const closing=1-smooth(phase-4);
-    const gaps=[0,0,0,0,0];
-    for(let i=0;i<5;i++) gaps[i]=smooth(phase-(4-i)*.76)*closing;
+    const { from, to, mix } = focusAt(reduced.matches ? Math.round(phase) : phase);
+    const closing=1-smooth(phase-layers.length);
+    const gaps=Array.from({length:layers.length-1}, (_, i) => smooth(phase-(layers.length-2-i))*closing);
     const total=gaps.reduce((a,b)=>a+b,0)*.5;
     let lift=-total/2;
     const emphasis = (from.layer !== undefined ? 1-mix : 0) + (to.layer !== undefined ? mix : 0);

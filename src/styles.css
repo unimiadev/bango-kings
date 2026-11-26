@@ -37,3 +37,51 @@ footer { flex-wrap: wrap; }
 @media (hover: hover) {
   .author-link:hover { border-color: var(--gold); background-color: #39291e; }
 }
+
+.recipe-label { display: flex; flex-wrap: wrap; align-items: center; gap: .65em; font-size: .84rem; font-weight: 750; margin-bottom: 1.3rem; }
+.recipe-label span { text-transform: uppercase; letter-spacing: .09em; font-size: .72rem; border: 1px solid currentColor; border-radius: 2rem; padding: .28em .7em; }
+.house-layout { display: grid; gap: 22px; width: 100%; }
+.house-layout .recipe-label { margin-bottom: 0; }
+.house-section p { max-width: 44ch; line-height: 1.55; }
+.lounge-copy .recipe-label { margin-bottom: 1.3rem; }
+.history-story {
+  display: grid;
+  gap: 22px;
+}
+.history-story > div {
+  padding-top: 15px;
+  border-top: 1px solid #c7af78;
+}
+.history-story h3 {
+  margin: 0 0 8px;
+  font-weight: 800;
+}
+.history-story p { margin: 0; }
+.chapters section.house-lounge {
+  background: var(--ink);
+  color: var(--paper);
+  border-bottom: 1px solid #fff2cc38;
+}
+.chapters .house-lounge em { color: var(--gold); }
+.lounge-copy p { margin-block: 24px; }
+.lounge-film {
+  width: min(100%, 270px, 34svh);
+  margin: 0;
+  justify-self: center;
+}
+.lounge-film video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  background: #140e0a;
+  border: 1px solid #fff2cc48;
+  border-radius: 12px;
+  object-fit: contain;
+}
+.lounge-film figcaption { text-align: center; }
+
+@media (max-width: 760px) {
+  .site-nav[data-open=true] { flex-wrap: wrap; gap: 12px 20px; }
+  .house-layout { grid-template-columns: minmax(0, 1fr); }
+  .lounge-film { justify-self: start; }
+}
