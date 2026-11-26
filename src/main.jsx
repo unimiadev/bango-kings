@@ -1,3 +1,4 @@
+import miaMark from './mia-mark.svg';
 import { chapterPhase, focusAt } from './ingredientFocus.js';
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -124,7 +125,15 @@ function App(){
         <section data-chapter id="visite"><h2>Tudo junto.<br/><em>Bora?</em></h2><p>O burger voltou ao lugar. Vem comer com a gente ou peça o seu online.</p><address><MapPin/> Av. Maurício Cardoso, 1334<br/>Soledade, Rio Grande do Sul</address><div className="actions"><a className="button solid" href={directions} target="_blank" rel="noreferrer">Traçar rota <ArrowUpRight size={17}/></a><OrderLink className="button outline"/></div><a className="down" href="#inicio">Rever a montagem <ArrowRight size={16}/></a></section>
       </div>
     </main>
-    <footer><img src={logo} alt="Bangô King’s"/><a href={instagram}>@bangokings ↗</a><span>Soledade · RS</span></footer>
+    <footer><img src={logo} alt="Bangô King’s"/><a href={instagram}>@bangokings ↗</a><span>Soledade · RS</span>
+      <div className="creator-row">
+        <span>Feito por</span>
+        <a className="author-link" href="https://miadev.vercel.app/">
+          <img src={miaMark} alt="" width="28" height="28" />
+          Mia <ArrowUpRight size={14} aria-hidden="true" />
+        </a>
+      </div>
+    </footer>
   </div>;
 }
 createRoot(document.getElementById('root')).render(<App/>);
