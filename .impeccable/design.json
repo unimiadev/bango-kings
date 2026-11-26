@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-26T14:15:00-03:00",
+  "title": "Design System for Bangô King's",
+  "extensions": {
+    "motion": [
+      {
+        "purpose": "Settles press feedback, navigation, and pointer movement.",
+        "name": "ease-out",
+        "value": "cubic-bezier(.23, 1, .32, 1)"
+      }
+    ],
+    "breakpoints": [
+      {
+        "value": "1040px",
+        "name": "compact-shell"
+      },
+      {
+        "value": "760px",
+        "name": "mobile-navigation"
+      },
+      {
+        "value": "480px",
+        "name": "stacked-menu"
+      }
+    ],
+    "shadows": [
+      {
+        "purpose": "Separates the medallion from the hero photo.",
+        "name": "crown",
+        "value": "9px 15px 25px #140b075e"
+      }
+    ]
+  },
+  "narrative": {
+    "overview": "Bold condensed type, warm ink and gold surfaces, and restaurant photography.",
+    "northStar": "The nighttime storefront"
+  }
+}
